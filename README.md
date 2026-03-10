@@ -65,7 +65,7 @@ A complete food delivery web application built with Django, featuring user authe
 ### 1. Clone the Repository
 
 ```bash
-cd c:\Users\amanv\Desktop\Python\Django\Food_Delivery
+cd .....\Food_Delivery
 ```
 
 ### 2. Create Virtual Environment
