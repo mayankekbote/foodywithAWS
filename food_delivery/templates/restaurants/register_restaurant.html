@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div style="background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: white; padding: 40px 20px; margin-bottom: 40px;">
+    <div class="container-lg">
+        <h1 style="font-size: 32px; font-weight: 700; margin: 0;">
+            <i class="fas fa-store me-2"></i>Register Your Restaurant
+        </h1>
+        <p style="margin: 8px 0 0 0; opacity: 0.9;">Start selling food on FOODY</p>
+    </div>
+</div>
+
+<div class="container-lg" style="display: flex; justify-content: center;">
+    <div style="width: 100%; max-width: 520px;">
+        <div style="background: white; border-radius: 12px; padding: 28px; box-shadow: 0 2px 10px rgba(0,0,0,0.08);">
+            <div style="margin-bottom: 20px;">
+                <h2 style="font-size: 20px; font-weight: 700; color: var(--dark); margin-bottom: 6px;">Restaurant Details</h2>
+                <p style="color: var(--gray); margin: 0; font-size: 14px;">Provide your restaurant name and address.</p>
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; margin-bottom: 8px; color: var(--dark); font-weight: 600; font-size: 14px;">
+                        <i class="fas fa-signature" style="color: var(--primary); margin-right: 8px;"></i>Restaurant Name
+                    </label>
+                    {{ form.name }}
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 8px; color: var(--dark); font-weight: 600; font-size: 14px;">
+                        <i class="fas fa-map-marker-alt" style="color: var(--primary); margin-right: 8px;"></i>Address
+                    </label>
+                    {{ form.address }}
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100" style="padding: 12px; font-weight: 600; font-size: 16px; border: none; border-radius: 8px; background: linear-gradient(135deg, var(--primary) 0%, #e64a19 100%); cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 12px rgba(255, 87, 34, 0.3);">
+                    <i class="fas fa-check-circle me-2"></i>Register Restaurant
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

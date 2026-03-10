@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; background: #fff;">
+    <!-- Left Section - Branding -->
+    <div style="background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: white; padding: 60px 40px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
+        <i class="fas fa-hamburger" style="font-size: 80px; margin-bottom: 30px; opacity: 0.9;"></i>
+        <h1 style="font-size: 42px; font-weight: 700; margin-bottom: 15px;">FOODY</h1>
+        <p style="font-size: 16px; opacity: 0.9; margin-bottom: 40px; line-height: 1.6;">
+            <i class="fas fa-smile-wink me-2"></i>Easy Account Setup<br>
+            <i class="fas fa-lock me-2"></i>Secure & Private<br>
+            <i class="fas fa-star me-2"></i>Exclusive Offers<br>
+            <i class="fas fa-shipping-fast me-2"></i>Quick Delivery Tracking
+        </p>
+        <p style="font-size: 14px; opacity: 0.8;">Join our community of food lovers!</p>
+    </div>
+
+    <!-- Right Section - Signup Form -->
+    <div style="padding: 60px 40px; display: flex; flex-direction: column; justify-content: center; align-items: center; overflow-y: auto;">
+        <div style="width: 100%; max-width: 380px;">
+            <div style="margin-bottom: 40px;">
+                <h2 style="font-size: 28px; font-weight: 700; color: var(--dark); margin-bottom: 8px;">
+                    <i class="fas fa-user-plus" style="color: var(--primary); margin-right: 10px;"></i>Create Account
+                </h2>
+                <p style="color: var(--gray);">Sign up to start ordering delicious food</p>
+            </div>
+
+            {% if form.errors %}
+                <div style="padding: 12px 16px; background: #fee; border-left: 4px solid var(--danger); border-radius: 6px; color: var(--danger); margin-bottom: 20px; font-size: 13px;">
+                    {% for field, errors in form.errors.items %}
+                        {% for error in errors %}<div><i class="fas fa-exclamation-circle me-2"></i>{{ error }}</div>{% endfor %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; margin-bottom: 8px; color: var(--dark); font-weight: 600; font-size: 14px;">
+                        <i class="fas fa-user" style="color: var(--primary); margin-right: 8px;"></i>{{ form.username.label }}
+                    </label>
+                    {{ form.username }}
+                </div>
+
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; margin-bottom: 8px; color: var(--dark); font-weight: 600; font-size: 14px;">
+                        <i class="fas fa-envelope" style="color: var(--primary); margin-right: 8px;"></i>{{ form.email.label }}
+                    </label>
+                    {{ form.email }}
+                </div>
+
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; margin-bottom: 8px; color: var(--dark); font-weight: 600; font-size: 14px;">
+                        <i class="fas fa-lock" style="color: var(--primary); margin-right: 8px;"></i>{{ form.password1.label }}
+                    </label>
+                    {{ form.password1 }}
+                </div>
+
+                <div style="margin-bottom: 24px;">
+                    <label style="display: block; margin-bottom: 8px; color: var(--dark); font-weight: 600; font-size: 14px;">
+                        <i class="fas fa-lock-open" style="color: var(--primary); margin-right: 8px;"></i>{{ form.password2.label }}
+                    </label>
+                    {{ form.password2 }}
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100" style="padding: 12px; font-weight: 600; font-size: 16px; border: none; border-radius: 8px; background: linear-gradient(135deg, var(--primary) 0%, #e64a19 100%); cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 12px rgba(255, 87, 34, 0.3);">
+                    <i class="fas fa-user-plus me-2"></i>Create My Account
+                </button>
+            </form>
+
+            <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid #e0e0e0; text-align: center;">
+                <p style="color: var(--gray); margin-bottom: 12px; font-size: 14px;">Already have an account?</p>
+                <a href="{% url 'login' %}" style="color: var(--primary); text-decoration: none; font-weight: 600; font-size: 14px; transition: all 0.3s;">
+                    Login Here <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    @media (max-width: 968px) {
+        div[style*="grid-template-columns: 1fr 1fr"] {
+            grid-template-columns: 1fr !important;
+            min-height: auto !important;
+        }
+        div[style*="background: linear-gradient(135deg, var(--primary)"] {
+            padding: 40px 20px !important;
+            min-height: auto !important;
+        }
+    }
+</style>
+
+{% endblock %}

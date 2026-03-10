@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div style="background: linear-gradient(135deg, var(--dark) 0%, #111 100%); color: white; padding: 40px 20px; margin-bottom: 30px;">
+	<div class="container-lg">
+		<h1 style="font-size: 32px; font-weight: 700; margin: 0;">Admin Dashboard</h1>
+		<p style="margin: 6px 0 0 0; opacity: 0.9;">Platform overview and system statistics.</p>
+	</div>
+</div>
+
+<div class="container-lg">
+	<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px;">
+		<div style="background: white; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+			<p style="margin: 0 0 6px 0; color: var(--gray); font-size: 12px;">Total Users</p>
+			<p style="margin: 0; font-size: 22px; font-weight: 700; color: var(--dark);">{{ total_users }}</p>
+			<p style="margin: 6px 0 0 0; font-size: 12px; color: var(--gray);">Customers: {{ total_customers }} | Owners: {{ total_owners }}</p>
+		</div>
+		<div style="background: white; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+			<p style="margin: 0 0 6px 0; color: var(--gray); font-size: 12px;">Restaurants</p>
+			<p style="margin: 0; font-size: 22px; font-weight: 700; color: var(--dark);">{{ total_restaurants }}</p>
+			<p style="margin: 6px 0 0 0; font-size: 12px; color: var(--gray);">Active: {{ active_restaurants }}</p>
+		</div>
+		<div style="background: white; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+			<p style="margin: 0 0 6px 0; color: var(--gray); font-size: 12px;">Orders</p>
+			<p style="margin: 0; font-size: 22px; font-weight: 700; color: var(--dark);">{{ total_orders }}</p>
+			<p style="margin: 6px 0 0 0; font-size: 12px; color: var(--gray);">Revenue: ₹{{ total_revenue }}</p>
+		</div>
+		<div style="background: white; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+			<p style="margin: 0 0 6px 0; color: var(--gray); font-size: 12px;">Payments</p>
+			<p style="margin: 0; font-size: 22px; font-weight: 700; color: var(--dark);">{{ total_payments }}</p>
+			<p style="margin: 6px 0 0 0; font-size: 12px; color: var(--gray);">Collected: ₹{{ payment_revenue }}</p>
+		</div>
+	</div>
+
+	<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 30px;">
+		<div>
+			<h2 style="font-size: 20px; font-weight: 700; color: var(--dark); margin-bottom: 16px;">Recent Orders</h2>
+			<div style="background: white; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+				{% if recent_orders %}
+					<div style="display: grid; gap: 10px;">
+						{% for order in recent_orders %}
+							<div style="padding: 10px; background: var(--light); border-radius: 8px; display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center;">
+								<div>
+									<p style="margin: 0 0 4px 0; font-weight: 600; color: var(--dark);">Order #{{ order.id }}</p>
+									<p style="margin: 0; color: var(--gray); font-size: 12px;">{{ order.restaurant.name }} | {{ order.user.username }}</p>
+								</div>
+								<span style="font-size: 12px; color: var(--primary); font-weight: 600;">₹{{ order.total_amount }}</span>
+							</div>
+						{% endfor %}
+					</div>
+				{% else %}
+					<p style="margin: 0; color: var(--gray); font-size: 13px;">No recent orders.</p>
+				{% endif %}
+			</div>
+		</div>
+
+		<div>
+			<h2 style="font-size: 20px; font-weight: 700; color: var(--dark); margin-bottom: 16px;">Breakdown</h2>
+			<div style="background: white; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 16px;">
+				<h3 style="font-size: 16px; margin: 0 0 10px 0;">Orders by Status</h3>
+				{% if orders_by_status %}
+					<div style="display: grid; gap: 8px;">
+						{% for item in orders_by_status %}
+							<div style="display: flex; justify-content: space-between; font-size: 13px; color: var(--dark);">
+								<span>{{ item.status }}</span>
+								<span style="font-weight: 600;">{{ item.count }}</span>
+							</div>
+						{% endfor %}
+					</div>
+				{% else %}
+					<p style="margin: 0; color: var(--gray); font-size: 13px;">No status data.</p>
+				{% endif %}
+			</div>
+
+			<div style="background: white; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+				<h3 style="font-size: 16px; margin: 0 0 10px 0;">Payment Methods</h3>
+				{% if payment_methods %}
+					<div style="display: grid; gap: 8px;">
+						{% for method in payment_methods %}
+							<div style="display: flex; justify-content: space-between; font-size: 13px; color: var(--dark);">
+								<span>{{ method.method }}</span>
+								<span style="font-weight: 600;">{{ method.count }}</span>
+							</div>
+						{% endfor %}
+					</div>
+				{% else %}
+					<p style="margin: 0; color: var(--gray); font-size: 13px;">No payment data.</p>
+				{% endif %}
+			</div>
+		</div>
+	</div>
+</div>
+
+{% endblock %}

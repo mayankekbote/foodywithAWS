@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<!-- Header -->
+<div style="background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: white; padding: 40px 20px; margin-bottom: 40px;">
+    <div class="container-lg">
+        <h1 style="font-size: 32px; font-weight: 700; margin: 0;">
+            <i class="fas fa-shopping-cart me-2"></i>Your Cart
+        </h1>
+    </div>
+</div>
+
+<div class="container-lg">
+    {% if cart and cart.items.exists %}
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 30px;">
+            <!-- Cart Items -->
+            <div>
+                <div style="background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px;">
+                    <div style="padding-bottom: 16px; border-bottom: 2px solid var(--light);">
+                        <p style="margin: 0; color: var(--dark); font-weight: 600;">
+                            <i class="fas fa-store me-2" style="color: var(--primary);"></i>Restaurant: <strong>{{ cart.restaurant.name }}</strong>
+                        </p>
+                    </div>
+
+                    <!-- Items List -->
+                    {% for item in cart.items.all %}
+                        <div style="padding: 16px 0; border-bottom: 1px solid var(--light); display: grid; gap: 12px;">
+                            <div style="display: flex; justify-content: space-between; align-items: start;">
+                                <div>
+                                    <h4 style="margin: 0 0 4px 0; color: var(--dark); font-weight: 600;">{{ item.menu_item.name }}</h4>
+                                    <p style="margin: 0; color: var(--gray); font-size: 13px;">Qty: <strong>{{ item.quantity }}</strong></p>
+                                </div>
+                                <div style="text-align: right;">
+                                    <p style="margin: 0 0 4px 0; font-size: 18px; font-weight: 700; color: var(--primary);">₹{{ item.subtotal }}</p>
+                                    <a href="{% url 'remove_cart_item' item.id %}" 
+                                       style="color: var(--danger); text-decoration: none; font-size: 12px; font-weight: 600; transition: all 0.3s;"
+                                       onmouseover="this.style.color='#c62828'" onmouseout="this.style.color='var(--danger)'">
+                                        <i class="fas fa-trash me-1"></i>Remove
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Order Summary & Delivery Address -->
+            <div>
+                <!-- Order Summary -->
+                <div style="background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px;">
+                    <h3 style="font-size: 18px; font-weight: 700; color: var(--dark); margin-bottom: 16px;">Order Summary</h3>
+                    
+                    {% with total=cart.get_total %}
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--light);">
+                            <span style="color: var(--gray);">Subtotal:</span>
+                            <span style="font-weight: 600; color: var(--dark);">₹{{ total }}</span>
+                        </div>
+                        
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                            <span style="color: var(--gray);">Delivery:</span>
+                            <span style="font-weight: 600; color: var(--success);">Free</span>
+                        </div>
+                        
+                        <div style="display: flex; justify-content: space-between; font-size: 18px; font-weight: 700; padding-top: 12px; border-top: 2px solid var(--light); color: var(--primary);">
+                            <span>Total:</span>
+                            <span>₹{{ total }}</span>
+                        </div>
+                    {% endwith %}
+                </div>
+
+                <!-- Delivery Address Selection -->
+                <form method="post" action="{% url 'place_order' %}" style="display: flex; flex-direction: column; gap: 12px;">
+                    {% csrf_token %}
+                    
+                    <h3 style="font-size: 18px; font-weight: 700; color: var(--dark); margin-bottom: 12px;">
+                        <i class="fas fa-map-marker-alt me-2" style="color: var(--primary);"></i>Delivery Address
+                    </h3>
+
+                    {% for address in request.user.addresses.all %}
+                        <label style="padding: 12px 16px; border: 2px solid #e0e0e0; border-radius: 8px; cursor: pointer; transition: all 0.3s; display: flex; gap: 12px; align-items: flex-start;">
+                            <input type="radio" name="address" value="{{ address.id }}" required 
+                                   onchange="this.parentElement.style.borderColor='var(--primary)'; this.parentElement.style.backgroundColor='rgba(255, 87, 34, 0.05)'"
+                                   style="margin-top: 4px; cursor: pointer;">
+                            <div style="flex: 1;">
+                                <p style="margin: 0; font-weight: 600; color: var(--dark); font-size: 14px;">{{ address }}</p>
+                            </div>
+                        </label>
+                    {% empty %}
+                        <p style="padding: 16px; background: #fff3cd; border-left: 4px solid #ffc107; border-radius: 6px; color: #856404; font-size: 14px;">
+                            <i class="fas fa-info-circle me-2"></i>Please add a delivery address before ordering.
+                        </p>
+                    {% endfor %}
+
+                    {% if request.user.addresses.all %}
+                        <button type="submit" class="btn btn-primary" style="padding: 12px; font-weight: 600; font-size: 16px; border: none; border-radius: 8px; background: linear-gradient(135deg, var(--primary) 0%, #e64a19 100%); cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 12px rgba(255, 87, 34, 0.3); margin-top: 8px;">
+                            <i class="fas fa-check-circle me-2"></i>Place Order
+                        </button>
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+
+    {% else %}
+        <div style="text-align: center; padding: 60px 20px; background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+            <i class="fas fa-shopping-cart" style="font-size: 64px; color: var(--light); margin-bottom: 20px; display: block;"></i>
+            <h3 style="font-size: 20px; font-weight: 700; color: var(--dark); margin-bottom: 8px;">Your cart is empty</h3>
+            <p style="color: var(--gray); margin-bottom: 24px;">Start ordering from your favorite restaurants!</p>
+            <a href="{% url 'home' %}" class="btn btn-primary" style="display: inline-block; padding: 12px 24px; font-weight: 600; border: none; border-radius: 8px; background: linear-gradient(135deg, var(--primary) 0%, #e64a19 100%); cursor: pointer; text-decoration: none; color: white;">
+                <i class="fas fa-home me-2"></i>Browse Restaurants
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}

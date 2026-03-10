@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<!-- Header -->
+<div style="background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: white; padding: 40px 20px; margin-bottom: 40px;">
+    <div class="container-lg">
+        <a href="{% url 'order_history' %}" style="color: rgba(255,255,255,0.7); text-decoration: none; font-size: 13px; margin-bottom: 12px; display: inline-block;">
+            <i class="fas fa-arrow-left me-1"></i>Back to Orders
+        </a>
+        <h1 style="font-size: 32px; font-weight: 700; margin: 12px 0 0 0;">Order #{{ order.id }}</h1>
+    </div>
+</div>
+
+<div class="container-lg">
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 30px;">
+        <!-- Order Items -->
+        <div>
+            <div style="background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px;">
+                <h3 style="font-size: 18px; font-weight: 700; color: var(--dark); margin-bottom: 16px;">Order Items</h3>
+                
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    {% for item in order.items.all %}
+                        <div style="padding: 16px; background: var(--light); border-radius: 8px; display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center;">
+                            <div>
+                                <h4 style="margin: 0 0 4px 0; font-weight: 600; color: var(--dark);">{{ item.menu_item.name }}</h4>
+                                <p style="margin: 0; color: var(--gray); font-size: 13px;">Quantity: <strong>{{ item.quantity }}</strong></p>
+                            </div>
+                            <div style="text-align: right;">
+                                <p style="margin: 0; font-size: 16px; font-weight: 700; color: var(--primary);">₹{{ item.subtotal }}</p>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Order Info -->
+            <div style="background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                <h3 style="font-size: 18px; font-weight: 700; color: var(--dark); margin-bottom: 16px;">Order Information</h3>
+                
+                <div style="display: grid; gap: 16px;">
+                    <div>
+                        <p style="margin: 0 0 4px 0; color: var(--gray); font-size: 13px; font-weight: 600;">Restaurant</p>
+                        <p style="margin: 0; color: var(--dark); font-weight: 600;">{{ order.restaurant.name }}</p>
+                    </div>
+                    
+                    <div>
+                        <p style="margin: 0 0 4px 0; color: var(--gray); font-size: 13px; font-weight: 600;">Order Date</p>
+                        <p style="margin: 0; color: var(--dark);">{{ order.created_at|date:'M d, Y • h:i A' }}</p>
+                    </div>
+                    
+                    <div>
+                        <p style="margin: 0 0 4px 0; color: var(--gray); font-size: 13px; font-weight: 600;">Status</p>
+                        <span style="padding: 6px 12px; background: {% if order.status == 'completed' %}var(--success){% elif order.status == 'cancelled' %}var(--danger){% else %}var(--primary){% endif %}; color: white; border-radius: 6px; font-size: 12px; font-weight: 600; display: inline-block;">
+                            <i class="fas fa-{% if order.status == 'completed' %}check-circle{% elif order.status == 'cancelled' %}times-circle{% else %}hourglass-half{% endif %} me-1"></i>{{ order.get_status_display }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div>
+            <div style="background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); position: sticky; top: 20px;">
+                <h3 style="font-size: 18px; font-weight: 700; color: var(--dark); margin-bottom: 16px;">Summary</h3>
+                
+                <div style="display: flex; justify-content: space-between; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--light);">
+                    <span style="color: var(--gray);">Subtotal:</span>
+                    <span style="font-weight: 600; color: var(--dark);">₹{{ order.total_amount }}</span>
+                </div>
+                
+                <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                    <span style="color: var(--gray);">Delivery:</span>
+                    <span style="font-weight: 600; color: var(--success);">Free</span>
+                </div>
+                
+                <div style="display: flex; justify-content: space-between; font-size: 18px; font-weight: 700; padding-top: 12px; border-top: 2px solid var(--light); color: var(--primary);">
+                    <span>Total:</span>
+                    <span>₹{{ order.total_amount }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

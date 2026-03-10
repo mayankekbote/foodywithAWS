@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div style="background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: white; padding: 40px 20px; margin-bottom: 30px;">
+    <div class="container-lg" style="display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;">
+        <div>
+            <h1 style="font-size: 32px; font-weight: 700; margin: 0;">Welcome, {{ request.user.username }}</h1>
+            <p style="margin: 6px 0 0 0; opacity: 0.9;">Discover restaurants and order your favorite food.</p>
+        </div>
+        <form method="get" style="flex: 1; min-width: 260px; max-width: 420px;">
+            <div style="display: flex; gap: 8px;">
+                <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search restaurants...">
+                <button class="btn btn-light" style="color: var(--primary); font-weight: 600;">
+                    <i class="fas fa-search me-1"></i>Search
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="container-lg">
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 30px;">
+        <!-- Restaurant Listing -->
+        <div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px;">
+                {% for restaurant in page_obj %}
+                    <div class="card" style="border: none; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08); transition: all 0.3s;"
+                         onmouseover="this.style.boxShadow='0 8px 20px rgba(0,0,0,0.12)'; this.style.transform='translateY(-4px)'" 
+                         onmouseout="this.style.boxShadow='0 2px 8px rgba(0,0,0,0.08)'; this.style.transform='none'">
+                        <div style="height: 140px; background: linear-gradient(135deg, var(--secondary) 0%, #1976d2 100%); display: flex; align-items: center; justify-content: center; color: white;">
+                            <i class="fas fa-utensils" style="font-size: 48px; opacity: 0.3;"></i>
+                        </div>
+                        <div style="padding: 16px;">
+                            <h3 style="margin: 0 0 6px 0; font-size: 18px; font-weight: 700; color: var(--dark);">{{ restaurant.name }}</h3>
+                            <p style="margin: 0 0 12px 0; color: var(--gray); font-size: 13px;">{{ restaurant.address|truncatechars:70 }}</p>
+                            <a href="{% url 'restaurant_menu' restaurant.id %}" class="btn btn-primary w-100" style="padding: 10px; font-weight: 600; border: none; border-radius: 8px; background: linear-gradient(135deg, var(--primary) 0%, #e64a19 100%); color: white;">
+                                <i class="fas fa-book me-1"></i>View Menu
+                            </a>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div style="text-align: center; padding: 40px 20px; background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                        <i class="fas fa-store" style="font-size: 48px; color: var(--light); margin-bottom: 12px; display: block;"></i>
+                        <p style="margin: 0; color: var(--gray);">No restaurants found.</p>
+                    </div>
+                {% endfor %}
+            </div>
+
+            {% if page_obj.paginator.num_pages > 1 %}
+                <nav style="margin-top: 24px; display: flex; justify-content: center;">
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        {% if page_obj.has_previous %}
+                            <a class="btn btn-outline-primary" style="padding: 8px 12px;" href="?q={{ query }}&page={{ page_obj.previous_page_number }}">Prev</a>
+                        {% endif %}
+
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                                <span class="btn btn-primary" style="padding: 8px 12px;">{{ num }}</span>
+                            {% else %}
+                                <a class="btn btn-outline-primary" style="padding: 8px 12px;" href="?q={{ query }}&page={{ num }}">{{ num }}</a>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                            <a class="btn btn-outline-primary" style="padding: 8px 12px;" href="?q={{ query }}&page={{ page_obj.next_page_number }}">Next</a>
+                        {% endif %}
+                    </div>
+                </nav>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar -->
+        <div>
+            <div style="background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px;">
+                <h3 style="font-size: 18px; font-weight: 700; color: var(--dark); margin-bottom: 16px;">Recent Orders</h3>
+                {% if recent_orders %}
+                    <div style="display: grid; gap: 12px;">
+                        {% for order in recent_orders %}
+                            <div style="padding: 12px; background: var(--light); border-radius: 8px;">
+                                <p style="margin: 0 0 4px 0; font-weight: 600; color: var(--dark);">Order #{{ order.id }}</p>
+                                <p style="margin: 0 0 6px 0; color: var(--gray); font-size: 12px;">{{ order.restaurant.name }}</p>
+                                <span style="font-size: 12px; color: var(--primary); font-weight: 600;">₹{{ order.total_amount }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p style="margin: 0; color: var(--gray); font-size: 13px;">No recent orders.</p>
+                {% endif %}
+            </div>
+
+            <div style="background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                <h3 style="font-size: 18px; font-weight: 700; color: var(--dark); margin-bottom: 12px;">Quick Actions</h3>
+                <a href="{% url 'order_history' %}" class="btn btn-outline-primary w-100" style="margin-bottom: 10px;">View Orders</a>
+                <a href="{% url 'manage_addresses' %}" class="btn btn-outline-primary w-100">Manage Addresses</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

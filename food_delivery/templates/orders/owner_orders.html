@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Orders{% endblock %}
+
+{% block content %}
+<div class="py-5">
+    <!-- Header Section -->
+    <div class="gradient-header mb-5">
+        <div class="container">
+            <div class="d-flex align-items-center gap-3 py-4">
+                <i class="fas fa-list-check" style="font-size: 32px; color: white;"></i>
+                <div>
+                    <h1 class="mb-1" style="color: white; font-size: 28px;">Order Management</h1>
+                    <p class="mb-0" style="color: rgba(255,255,255,0.9);">Manage and track all customer orders for your restaurants</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Status Filter -->
+        <div class="mb-4">
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'owner_orders' %}" class="btn {% if not status_filter %}btn-primary{% else %}btn-outline-primary{% endif %} rounded-pill">
+                    <i class="fas fa-inbox me-2"></i> All Orders
+                </a>
+                <a href="?status=placed" class="btn {% if status_filter == 'placed' %}btn-primary{% else %}btn-outline-primary{% endif %} rounded-pill">
+                    <i class="fas fa-clock me-2"></i> Placed
+                </a>
+                <a href="?status=accepted" class="btn {% if status_filter == 'accepted' %}btn-success{% else %}btn-outline-success{% endif %} rounded-pill">
+                    <i class="fas fa-check me-2"></i> Accepted
+                </a>
+                <a href="?status=preparing" class="btn {% if status_filter == 'preparing' %}btn-warning{% else %}btn-outline-warning{% endif %} rounded-pill">
+                    <i class="fas fa-fire me-2"></i> Preparing
+                </a>
+                <a href="?status=out_for_delivery" class="btn {% if status_filter == 'out_for_delivery' %}btn-info{% else %}btn-outline-info{% endif %} rounded-pill">
+                    <i class="fas fa-truck me-2"></i> Out for Delivery
+                </a>
+                <a href="?status=delivered" class="btn {% if status_filter == 'delivered' %}btn-success{% else %}btn-outline-success{% endif %} rounded-pill">
+                    <i class="fas fa-box-open me-2"></i> Delivered
+                </a>
+                <a href="?status=cancelled" class="btn {% if status_filter == 'cancelled' %}btn-danger{% else %}btn-outline-danger{% endif %} rounded-pill">
+                    <i class="fas fa-times me-2"></i> Cancelled
+                </a>
+            </div>
+        </div>
+
+        <!-- Orders List -->
+        {% if orders %}
+        <div class="row g-3">
+            {% for order in orders %}
+            <div class="col-12">
+                <div class="card shadow-sm rounded-3 border-0 h-100 order-card" style="transition: all 0.3s ease;">
+                    <div class="card-body p-4">
+                        <div class="row align-items-start">
+                            <!-- Order Info -->
+                            <div class="col-md-6">
+                                <h5 style="color: var(--dark); margin-bottom: 12px;">
+                                    Order #{{ order.id }}
+                                    {% if order.status == 'placed' %}
+                                        <span class="badge rounded-pill" style="background: var(--primary); color: white;">{{ order.status|upper }}</span>
+                                    {% elif order.status == 'accepted' %}
+                                        <span class="badge rounded-pill" style="background: var(--success); color: white;">{{ order.status|upper }}</span>
+                                    {% elif order.status == 'preparing' %}
+                                        <span class="badge rounded-pill" style="background: var(--warning); color: white;">{{ order.status|upper }}</span>
+                                    {% elif order.status == 'out_for_delivery' %}
+                                        <span class="badge rounded-pill" style="background: var(--info); color: white;">OUT FOR DELIVERY</span>
+                                    {% elif order.status == 'delivered' %}
+                                        <span class="badge rounded-pill" style="background: var(--success); color: white;">{{ order.status|upper }}</span>
+                                    {% elif order.status == 'cancelled' %}
+                                        <span class="badge rounded-pill" style="background: var(--danger); color: white;">{{ order.status|upper }}</span>
+                                    {% endif %}
+                                </h5>
+                                
+                                <div style="margin-top: 12px; color: var(--gray); font-size: 14px;">
+                                    <div class="mb-2">
+                                        <i class="fas fa-user me-2" style="color: var(--primary); width: 16px;"></i>
+                                        <strong>Customer:</strong> {{ order.user.first_name }} {{ order.user.last_name }}
+                                    </div>
+                                    <div class="mb-2">
+                                        <i class="fas fa-phone me-2" style="color: var(--primary); width: 16px;"></i>
+                                        <strong>Phone:</strong> {{ order.user.email }}
+                                    </div>
+                                    <div class="mb-2">
+                                        <i class="fas fa-clock me-2" style="color: var(--primary); width: 16px;"></i>
+                                        <strong>Order Time:</strong> {{ order.created_at|date:"M d, Y - H:i" }}
+                                    </div>
+                                    <div>
+                                        <i class="fas fa-map-marker-alt me-2" style="color: var(--primary); width: 16px;"></i>
+                                        <strong>Delivery:</strong> {{ order.address.city }}, {{ order.address.pincode }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Order Details -->
+                            <div class="col-md-3">
+                                <div style="background: rgba(255, 87, 34, 0.05); border-radius: 12px; padding: 12px; margin-bottom: 12px;">
+                                    <p style="color: var(--gray); font-size: 12px; margin: 0 0 4px 0;">TOTAL ITEMS</p>
+                                    <h6 style="color: var(--primary); margin: 0; font-size: 20px;">{{ order.items.count }}</h6>
+                                </div>
+                                <div style="background: rgba(76, 175, 80, 0.05); border-radius: 12px; padding: 12px;">
+                                    <p style="color: var(--gray); font-size: 12px; margin: 0 0 4px 0;">TOTAL AMOUNT</p>
+                                    <h6 style="color: var(--success); margin: 0; font-size: 20px;">₹{{ order.total_amount }}</h6>
+                                </div>
+                            </div>
+
+                            <!-- Actions -->
+                            <div class="col-md-3 text-end">
+                                <div class="d-grid gap-2">
+                                    <a href="{% url 'owner_order_detail' order.id %}" class="btn btn-sm rounded-2" style="background: linear-gradient(135deg, var(--primary), #ff9800); color: white; border: none; font-weight: 600;">
+                                        <i class="fas fa-eye me-1"></i> View Details
+                                    </a>
+                                    {% if order.status not in 'delivered|cancelled' %}
+                                        <a href="{% url 'update_order_status' order.id %}" class="btn btn-sm btn-outline-secondary rounded-2" style="border-color: #e0e0e0;">
+                                            <i class="fas fa-edit me-1"></i> Update Status
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <!-- Empty State -->
+        <div class="text-center py-5">
+            <div style="margin-bottom: 20px;">
+                <i class="fas fa-inbox" style="font-size: 64px; color: var(--light);"></i>
+            </div>
+            <h4 style="color: var(--dark); margin-bottom: 8px;">No Orders Found</h4>
+            <p style="color: var(--gray); margin-bottom: 24px;">
+                {% if status_filter %}
+                    No orders with status "{{ status_filter }}" yet
+                {% else %}
+                    You don't have any orders yet
+                {% endif %}
+            </p>
+            <a href="{% url 'owner_dashboard' %}" class="btn rounded-3" style="background: linear-gradient(135deg, var(--primary), #ff9800); color: white; padding: 10px 24px;">
+                <i class="fas fa-plus me-2"></i> Back to Dashboard
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .gradient-header {
+        background: linear-gradient(135deg, var(--primary), #ff9800);
+    }
+
+    .order-card {
+        transition: all 0.3s ease;
+    }
+
+    .order-card:hover {
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1) !important;
+        transform: translateY(-4px);
+    }
+</style>
+{% endblock %}

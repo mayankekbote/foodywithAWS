@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<!-- Header -->
+<div style="background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: white; padding: 40px 20px; margin-bottom: 40px;">
+    <div class="container-lg">
+        <h1 style="font-size: 32px; font-weight: 700; margin: 0;">
+            <i class="fas fa-history me-2"></i>My Orders
+        </h1>
+    </div>
+</div>
+
+<div class="container-lg">
+    {% if orders %}
+        <div style="display: grid; gap: 16px;">
+            {% for order in orders %}
+                <div style="background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: center; transition: all 0.3s;"
+                     onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,0.12); this.style.transform='translateY(-2px)'" 
+                     onmouseout="this.style.boxShadow='0 2px 8px rgba(0,0,0,0.08)'; this.style.transform='none'">
+                    
+                    <!-- Left Section - Order Info -->
+                    <div>
+                        <div style="margin-bottom: 12px;">
+                            <p style="margin: 0; font-size: 12px; color: var(--gray); font-weight: 600;">ORDER #{{ order.id }}</p>
+                            <h3 style="margin: 4px 0 8px 0; font-size: 18px; font-weight: 700; color: var(--dark);">{{ order.restaurant.name }}</h3>
+                        </div>
+                        
+                        <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+                            <span style="padding: 6px 12px; background: {% if order.status == 'completed' %}var(--success){% elif order.status == 'cancelled' %}var(--danger){% else %}var(--primary){% endif %}; color: white; border-radius: 6px; font-size: 12px; font-weight: 600;">
+                                <i class="fas fa-{% if order.status == 'completed' %}check-circle{% elif order.status == 'cancelled' %}times-circle{% else %}hourglass-half{% endif %} me-1"></i>{{ order.get_status_display }}
+                            </span>
+                            <span style="color: var(--gray); font-size: 13px;">
+                                <i class="fas fa-calendar me-1" style="color: var(--primary);"></i>{{ order.created_at|date:'M d, Y' }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Right Section - Amount & Action -->
+                    <div style="text-align: right;">
+                        <p style="margin: 0 0 12px 0; font-size: 24px; font-weight: 700; color: var(--primary);">₹{{ order.total_amount }}</p>
+                        <a href="{% url 'order_detail' order.id %}" 
+                           class="btn btn-primary" style="display: inline-block; padding: 10px 20px; font-weight: 600; font-size: 14px; border: none; border-radius: 8px; background: linear-gradient(135deg, var(--primary) 0%, #e64a19 100%); cursor: pointer; text-decoration: none; color: white; transition: all 0.3s;">
+                            <i class="fas fa-eye me-1"></i>View Details
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div style="text-align: center; padding: 60px 20px; background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+            <i class="fas fa-inbox" style="font-size: 64px; color: var(--light); margin-bottom: 20px; display: block;"></i>
+            <h3 style="font-size: 20px; font-weight: 700; color: var(--dark); margin-bottom: 8px;">No orders yet</h3>
+            <p style="color: var(--gray); margin-bottom: 24px;">Start ordering from your favorite restaurants!</p>
+            <a href="{% url 'home' %}" class="btn btn-primary" style="display: inline-block; padding: 12px 24px; font-weight: 600; border: none; border-radius: 8px; background: linear-gradient(135deg, var(--primary) 0%, #e64a19 100%); cursor: pointer; text-decoration: none; color: white;">
+                <i class="fas fa-home me-2"></i>Browse Restaurants
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}

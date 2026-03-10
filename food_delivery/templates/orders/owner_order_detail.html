@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Order Details{% endblock %}
+
+{% block content %}
+<div class="py-5">
+    <!-- Header Section -->
+    <div class="gradient-header mb-5">
+        <div class="container">
+            <div class="d-flex align-items-center gap-3 py-4">
+                <i class="fas fa-box" style="font-size: 32px; color: white;"></i>
+                <div>
+                    <h1 class="mb-1" style="color: white; font-size: 28px;">Order #{{ order.id }}</h1>
+                    <p class="mb-0" style="color: rgba(255,255,255,0.9);">Details and tracking for this order</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row g-4">
+            <!-- Main Content (Left) -->
+            <div class="col-lg-8">
+                <!-- Status Card -->
+                <div class="card shadow-sm rounded-3 border-0 mb-4">
+                    <div class="card-body p-4">
+                        <div class="row align-items-center">
+                            <div class="col-md-6">
+                                <h6 style="color: var(--gray); font-size: 12px; margin-bottom: 8px;">ORDER STATUS</h6>
+                                {% if order.status == 'placed' %}
+                                    <span class="badge rounded-pill" style="background: var(--primary); color: white; padding: 8px 16px; font-size: 14px;">{{ order.status|upper }}</span>
+                                {% elif order.status == 'accepted' %}
+                                    <span class="badge rounded-pill" style="background: var(--success); color: white; padding: 8px 16px; font-size: 14px;">{{ order.status|upper }}</span>
+                                {% elif order.status == 'preparing' %}
+                                    <span class="badge rounded-pill" style="background: var(--warning); color: white; padding: 8px 16px; font-size: 14px;">{{ order.status|upper }}</span>
+                                {% elif order.status == 'out_for_delivery' %}
+                                    <span class="badge rounded-pill" style="background: var(--info); color: white; padding: 8px 16px; font-size: 14px;">OUT FOR DELIVERY</span>
+                                {% elif order.status == 'delivered' %}
+                                    <span class="badge rounded-pill" style="background: var(--success); color: white; padding: 8px 16px; font-size: 14px;">{{ order.status|upper }}</span>
+                                {% elif order.status == 'cancelled' %}
+                                    <span class="badge rounded-pill" style="background: var(--danger); color: white; padding: 8px 16px; font-size: 14px;">{{ order.status|upper }}</span>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 text-end">
+                                {% if order.status not in 'delivered|cancelled' %}
+                                    <a href="{% url 'update_order_status' order.id %}" class="btn btn-sm rounded-2" style="background: linear-gradient(135deg, var(--primary), #ff9800); color: white; border: none; font-weight: 600;">
+                                        <i class="fas fa-edit me-1"></i> Update Status
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Items Section -->
+                <div class="card shadow-sm rounded-3 border-0 mb-4">
+                    <div class="card-body p-4">
+                        <h5 style="color: var(--dark); margin-bottom: 20px;">Order Items</h5>
+                        
+                        {% for item in order.items.all %}
+                        <div class="d-flex justify-content-between align-items-start pb-3 {% if not forloop.last %}border-bottom{% endif %}" style="{% if not forloop.last %}margin-bottom: 16px;{% endif %}">
+                            <div>
+                                <h6 style="color: var(--dark); margin-bottom: 4px;">{{ item.menu_item.name }}</h6>
+                                <p style="color: var(--gray); font-size: 14px; margin: 0;">
+                                    <i class="fas fa-tag me-1" style="color: var(--primary); width: 14px;"></i>
+                                    {{ item.menu_item.category }}
+                                </p>
+                            </div>
+                            <div class="text-end">
+                                <p style="color: var(--dark); font-weight: 600; margin-bottom: 4px;">Qty: {{ item.quantity }}</p>
+                                <p style="color: var(--primary); font-weight: 600; margin: 0;">₹{{ item.price }} each</p>
+                                <p style="color: var(--dark); font-weight: 600; margin: 0;">Subtotal: ₹{{ item.subtotal }}</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Customer Information -->
+                <div class="card shadow-sm rounded-3 border-0 mb-4">
+                    <div class="card-body p-4">
+                        <h5 style="color: var(--dark); margin-bottom: 20px;">Customer Information</h5>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div style="background: rgba(0,0,0,0.02); border-radius: 12px; padding: 16px;">
+                                    <p style="color: var(--gray); font-size: 12px; margin-bottom: 6px;">CUSTOMER NAME</p>
+                                    <h6 style="color: var(--dark); margin: 0;">{{ order.user.first_name }} {{ order.user.last_name }}</h6>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div style="background: rgba(0,0,0,0.02); border-radius: 12px; padding: 16px;">
+                                    <p style="color: var(--gray); font-size: 12px; margin-bottom: 6px;">EMAIL</p>
+                                    <h6 style="color: var(--dark); margin: 0;">{{ order.user.email }}</h6>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Delivery Address -->
+                <div class="card shadow-sm rounded-3 border-0 mb-4">
+                    <div class="card-body p-4">
+                        <h5 style="color: var(--dark); margin-bottom: 20px;">
+                            <i class="fas fa-map-marker-alt me-2" style="color: var(--primary);"></i>
+                            Delivery Address
+                        </h5>
+                        
+                        <div style="background: rgba(33, 150, 243, 0.05); border-left: 4px solid var(--secondary); border-radius: 8px; padding: 16px;">
+                            <p style="color: var(--dark); margin: 0 0 8px 0; font-weight: 600;">
+                                {{ order.address.address_line }}
+                            </p>
+                            <p style="color: var(--gray); margin: 0;">
+                                {{ order.address.city }}, {{ order.address.pincode }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar (Right) -->
+            <div class="col-lg-4">
+                <!-- Order Summary -->
+                <div class="card shadow-sm rounded-3 border-0 sticky-top" style="top: 20px;">
+                    <div class="card-body p-4">
+                        <h5 style="color: var(--dark); margin-bottom: 20px;">Order Summary</h5>
+                        
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span style="color: var(--gray);">Subtotal:</span>
+                                <span style="color: var(--dark); font-weight: 600;">₹{{ order.total_amount }}</span>
+                            </div>
+                            <hr style="margin: 12px 0; opacity: 0.2;">
+                            <div class="d-flex justify-content-between">
+                                <span style="color: var(--dark); font-weight: 600; font-size: 16px;">Total Amount:</span>
+                                <span style="background: linear-gradient(135deg, var(--primary), #ff9800); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 600; font-size: 18px;">
+                                    ₹{{ order.total_amount }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <hr style="margin: 16px 0; opacity: 0.2;">
+
+                        <!-- Order Info -->
+                        <div style="font-size: 14px; color: var(--gray);">
+                            <div class="mb-3">
+                                <p style="margin: 0 0 4px 0; color: var(--gray); font-size: 11px;">ORDER DATE</p>
+                                <p style="margin: 0; color: var(--dark);">{{ order.created_at|date:"M d, Y - H:i" }}</p>
+                            </div>
+                            <div class="mb-3">
+                                <p style="margin: 0 0 4px 0; color: var(--gray); font-size: 11px;">RESTAURANT</p>
+                                <p style="margin: 0; color: var(--dark);">{{ order.restaurant.name }}</p>
+                            </div>
+                            <div>
+                                <p style="margin: 0 0 4px 0; color: var(--gray); font-size: 11px;">TOTAL ITEMS</p>
+                                <p style="margin: 0; color: var(--dark);">{{ order.items.count }} item{{ order.items.count|pluralize }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Restaurant Info Card -->
+                <div class="card shadow-sm rounded-3 border-0 mt-4">
+                    <div class="card-body p-4">
+                        <h6 style="color: var(--dark); margin-bottom: 12px;">
+                            <i class="fas fa-store me-2" style="color: var(--primary);"></i>
+                            Restaurant
+                        </h6>
+                        <h5 style="color: var(--dark); margin-bottom: 12px;">{{ order.restaurant.name }}</h5>
+                        <p style="color: var(--gray); font-size: 14px; margin: 0;">
+                            {{ order.restaurant.address_line }}<br>
+                            {{ order.restaurant.city }}, {{ order.restaurant.pincode }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Back Button -->
+        <div class="mt-4">
+            <a href="{% url 'owner_orders' %}" class="btn btn-outline-secondary rounded-3" style="border-color: var(--light); color: var(--gray);">
+                <i class="fas fa-arrow-left me-2"></i> Back to Orders
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .gradient-header {
+        background: linear-gradient(135deg, var(--primary), #ff9800);
+    }
+</style>
+{% endblock %}

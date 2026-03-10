@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Card Payment{% endblock %}
+
+{% block content %}
+<div class="py-5">
+    <!-- Header Section -->
+    <div class="gradient-header mb-5">
+        <div class="container">
+            <div class="d-flex align-items-center gap-3 py-4">
+                <i class="fas fa-credit-card" style="font-size: 32px; color: white;"></i>
+                <div>
+                    <h1 class="mb-1" style="color: white; font-size: 28px;">Card Payment</h1>
+                    <p class="mb-0" style="color: rgba(255,255,255,0.9);">Enter your card details to complete the payment</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-6">
+                <!-- Amount Card -->
+                <div class="card shadow-sm mb-4 rounded-3 border-0">
+                    <div class="card-body p-4 text-center">
+                        <p style="color: var(--gray); margin-bottom: 8px;">Amount to Pay</p>
+                        <h2 style="background: linear-gradient(135deg, var(--primary), #ff9800); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 0;">
+                            ₹{{ payment.amount }}
+                        </h2>
+                    </div>
+                </div>
+
+                <!-- Messages -->
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show rounded-3" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <!-- Card Form -->
+                <div class="card shadow-sm mb-4 rounded-3 border-0">
+                    <div class="card-body p-4">
+                        <form method="POST">
+                            {% csrf_token %}
+
+                            <div class="mb-4">
+                                <label for="card_holder" class="form-label" style="color: var(--dark); font-weight: 600;">
+                                    <i class="fas fa-user" style="color: var(--primary); margin-right: 8px;"></i>
+                                    Card Holder Name
+                                </label>
+                                <input type="text" class="form-control" id="card_holder" name="card_holder" placeholder="John Doe"
+                                       style="border: 2px solid #e0e0e0; border-radius: 8px; padding: 12px 14px; font-size: 14px;"
+                                       required>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="card_number" class="form-label" style="color: var(--dark); font-weight: 600;">
+                                    <i class="fas fa-credit-card" style="color: var(--primary); margin-right: 8px;"></i>
+                                    Card Number
+                                </label>
+                                <input type="text" class="form-control" id="card_number" name="card_number" placeholder="1234 5678 9012 3456"
+                                       maxlength="19" inputmode="numeric"
+                                       style="border: 2px solid #e0e0e0; border-radius: 8px; padding: 12px 14px; font-size: 14px; letter-spacing: 2px;"
+                                       required>
+                                <small class="form-text" style="color: var(--gray); margin-top: 6px; display: block;">
+                                    Enter 16-digit card number
+                                </small>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-6">
+                                    <div class="mb-4">
+                                        <label for="expiry" class="form-label" style="color: var(--dark); font-weight: 600;">
+                                            Expiry Date
+                                        </label>
+                                        <input type="text" class="form-control" id="expiry" placeholder="MM/YY" maxlength="5"
+                                               style="border: 2px solid #e0e0e0; border-radius: 8px; padding: 12px 14px; font-size: 14px;">
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="mb-4">
+                                        <label for="cvv" class="form-label" style="color: var(--dark); font-weight: 600;">
+                                            CVV
+                                        </label>
+                                        <input type="text" class="form-control" id="cvv" name="cvv" placeholder="123"
+                                               maxlength="3" inputmode="numeric"
+                                               style="border: 2px solid #e0e0e0; border-radius: 8px; padding: 12px 14px; font-size: 14px;"
+                                               required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn w-100 py-3 rounded-3" style="background: linear-gradient(135deg, var(--primary), #ff9800); color: white; font-weight: 600; border: none; font-size: 16px;">
+                                <i class="fas fa-lock me-2"></i> Pay Securely
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Info Card -->
+                <div class="card bg-light border-0 rounded-3 mb-4">
+                    <div class="card-body p-4">
+                        <h6 style="color: var(--dark); font-weight: 600; margin-bottom: 12px;">
+                            <i class="fas fa-shield-alt" style="color: var(--success); margin-right: 8px;"></i>
+                            Secure Payment
+                        </h6>
+                        <p style="color: var(--gray); font-size: 14px; margin: 0;">
+                            Your card information is encrypted and secure. We never store your full card details.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Back Button -->
+                <div class="text-center">
+                    <a href="javascript:history.back()" class="btn btn-outline-secondary" style="border-color: var(--light); color: var(--gray);">
+                        <i class="fas fa-arrow-left me-2"></i> Back
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .gradient-header {
+        background: linear-gradient(135deg, var(--primary), #ff9800);
+    }
+</style>
+
+<script>
+    // Format card number spacing
+    document.getElementById('card_number').addEventListener('input', function(e) {
+        let value = e.target.value.replace(/\s/g, '');
+        let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
+        e.target.value = formattedValue;
+    });
+
+    // Format expiry date
+    document.getElementById('expiry').addEventListener('input', function(e) {
+        let value = e.target.value.replace(/\D/g, '');
+        if (value.length >= 2) {
+            value = value.slice(0, 2) + '/' + value.slice(2, 4);
+        }
+        e.target.value = value;
+    });
+</script>
+{% endblock %}

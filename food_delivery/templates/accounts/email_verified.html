@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--success) 0%, #45a049 100%); padding: 20px;">
+    <div style="background: white; border-radius: 16px; padding: 60px 40px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.3); max-width: 500px; animation: slideIn 0.5s ease-out;">
+        
+        <!-- Success Icon -->
+        <div style="font-size: 80px; margin-bottom: 30px; animation: bounce 0.5s ease-out;">
+            <i class="fas fa-check-circle" style="color: var(--success);"></i>
+        </div>
+        
+        <!-- Message -->
+        <h1 style="font-size: 32px; font-weight: 700; color: var(--dark); margin-bottom: 12px;">Email Verified!</h1>
+        <p style="font-size: 16px; color: var(--gray); margin-bottom: 24px; line-height: 1.6;">
+            Your email has been successfully verified. You can now start ordering from your favorite restaurants.
+        </p>
+        
+        <!-- CTA Buttons -->
+        <div style="display: grid; gap: 12px;">
+            <a href="{% url 'customer_dashboard' %}" class="btn btn-primary" style="display: block; padding: 12px 24px; font-weight: 600; border: none; border-radius: 8px; background: linear-gradient(135deg, var(--primary) 0%, #e64a19 100%); cursor: pointer; text-decoration: none; color: white; transition: all 0.3s;">
+                <i class="fas fa-home me-2"></i>Go to Dashboard
+            </a>
+            <a href="{% url 'home' %}" class="btn btn-outline" style="display: block; padding: 12px 24px; font-weight: 600; border: 2px solid var(--light); background: white; color: var(--dark); border-radius: 8px; cursor: pointer; text-decoration: none; transition: all 0.3s;">
+                <i class="fas fa-search me-2"></i>Browse Restaurants
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    @keyframes bounce {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+    }
+</style>
+
+{% endblock %}

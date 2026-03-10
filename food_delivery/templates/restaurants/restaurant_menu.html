@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<!-- Header -->
+<div style="background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: white; padding: 40px 20px; margin-bottom: 40px;">
+    <div class="container-lg">
+        <a href="{% url 'home' %}" style="color: rgba(255,255,255,0.7); text-decoration: none; font-size: 13px; margin-bottom: 12px; display: inline-block;">
+            <i class="fas fa-arrow-left me-1"></i>Back to Restaurants
+        </a>
+        <h1 style="font-size: 32px; font-weight: 700; margin: 12px 0 8px 0;">{{ restaurant.name }}</h1>
+        <p style="margin: 0; opacity: 0.9;">
+            <i class="fas fa-map-marker-alt me-2"></i>{{ restaurant.address }}
+        </p>
+    </div>
+</div>
+
+<div class="container-lg">
+    <h2 style="font-size: 28px; font-weight: 700; color: var(--dark); margin-bottom: 30px;">
+        <i class="fas fa-book-open me-2" style="color: var(--primary);"></i>Menu
+    </h2>
+
+    {% if menu_items %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px;">
+            {% for item in menu_items %}
+                <div class="card" style="border: none; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08); transition: all 0.3s; display: flex; flex-direction: column;"
+                     onmouseover="this.style.boxShadow='0 8px 24px rgba(0,0,0,0.12)'; this.style.transform='translateY(-4px)'" 
+                     onmouseout="this.style.boxShadow='0 2px 8px rgba(0,0,0,0.08)'; this.style.transform='none'">
+                    
+                    <!-- Image Placeholder -->
+                    <div style="height: 200px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); display: flex; align-items: center; justify-content: center; color: white; font-size: 64px; position: relative; overflow: hidden;">
+                        <i class="fas fa-utensils" style="opacity: 0.2;"></i>
+                        <span style="position: absolute; top: 10px; right: 10px; background: var(--success); color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 600;">Available</span>
+                    </div>
+                    
+                    <!-- Content -->
+                    <div style="padding: 20px; display: flex; flex-direction: column; flex: 1;">
+                        <h3 style="margin: 0 0 8px 0; font-size: 18px; font-weight: 700; color: var(--dark);">{{ item.name }}</h3>
+                        
+                        {% if item.description %}
+                            <p style="margin: 0 0 12px 0; color: var(--gray); font-size: 13px; line-height: 1.4;">{{ item.description|truncatechars:60 }}</p>
+                        {% endif %}
+                        
+                        <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; padding-top: 16px; border-top: 1px solid var(--light);">
+                            <span style="font-size: 20px; font-weight: 700; color: var(--primary);">₹{{ item.price }}</span>
+                            
+                            {% if user.is_authenticated and user.role == 'customer' %}
+                                <a href="{% url 'add_to_cart' item.id %}" 
+                                   class="btn btn-primary" style="display: inline-block; padding: 8px 16px; font-weight: 600; font-size: 12px; border: none; border-radius: 6px; background: linear-gradient(135deg, var(--primary) 0%, #e64a19 100%); cursor: pointer; text-decoration: none; color: white; transition: all 0.3s;">
+                                    <i class="fas fa-shopping-cart me-1"></i>Add
+                                </a>
+                            {% else %}
+                                <a href="{% url 'login' %}" 
+                                   class="btn btn-primary" style="display: inline-block; padding: 8px 16px; font-weight: 600; font-size: 12px; border: 2px solid var(--primary); background: white; color: var(--primary); border-radius: 6px; cursor: pointer; text-decoration: none; transition: all 0.3s;">
+                                    <i class="fas fa-sign-in-alt me-1"></i>Login
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div style="text-align: center; padding: 60px 20px; background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+            <i class="fas fa-utensils" style="font-size: 64px; color: var(--light); margin-bottom: 20px; display: block;"></i>
+            <h3 style="font-size: 20px; font-weight: 700; color: var(--dark); margin-bottom: 8px;">No menu items available</h3>
+            <p style="color: var(--gray); margin-bottom: 24px;">This restaurant is currently updating their menu.</p>
+            <a href="{% url 'home' %}" class="btn btn-primary" style="display: inline-block; padding: 12px 24px; font-weight: 600; border: none; border-radius: 8px; background: linear-gradient(135deg, var(--primary) 0%, #e64a19 100%); cursor: pointer; text-decoration: none; color: white;">
+                <i class="fas fa-home me-2"></i>Back to Restaurants
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}

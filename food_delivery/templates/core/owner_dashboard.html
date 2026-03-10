@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div style="background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: white; padding: 40px 20px; margin-bottom: 30px;">
+    <div class="container-lg">
+        <h1 style="font-size: 32px; font-weight: 700; margin: 0;">Owner Dashboard</h1>
+        <p style="margin: 6px 0 0 0; opacity: 0.9;">Manage restaurants, menus, and orders.</p>
+    </div>
+</div>
+
+<div class="container-lg">
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px;">
+        <div style="background: white; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+            <p style="margin: 0 0 6px 0; color: var(--gray); font-size: 12px;">Total Orders</p>
+            <p style="margin: 0; font-size: 22px; font-weight: 700; color: var(--dark);">{{ total_orders }}</p>
+        </div>
+        <div style="background: white; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+            <p style="margin: 0 0 6px 0; color: var(--gray); font-size: 12px;">Pending Orders</p>
+            <p style="margin: 0; font-size: 22px; font-weight: 700; color: var(--dark);">{{ pending_orders }}</p>
+        </div>
+        <div style="background: white; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+            <p style="margin: 0 0 6px 0; color: var(--gray); font-size: 12px;">Total Revenue</p>
+            <p style="margin: 0; font-size: 22px; font-weight: 700; color: var(--primary);">₹{{ total_revenue }}</p>
+        </div>
+        <div style="background: white; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+            <p style="margin: 0 0 6px 0; color: var(--gray); font-size: 12px;">Menu Items</p>
+            <p style="margin: 0; font-size: 22px; font-weight: 700; color: var(--dark);">{{ total_menu_items }}</p>
+        </div>
+    </div>
+
+    {% if restaurants %}
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 30px;">
+            <div>
+                <h2 style="font-size: 20px; font-weight: 700; color: var(--dark); margin-bottom: 16px;">Your Restaurants</h2>
+                <div style="display: grid; gap: 16px;">
+                    {% for restaurant in restaurants %}
+                        <div style="background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); display: grid; gap: 10px;">
+                            <div>
+                                <h3 style="margin: 0 0 6px 0; font-size: 18px; font-weight: 700; color: var(--dark);">{{ restaurant.name }}</h3>
+                                <p style="margin: 0; color: var(--gray); font-size: 13px;">{{ restaurant.address }}</p>
+                            </div>
+                            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                                <a href="{% url 'owner_menu_list' restaurant.id %}" class="btn btn-primary" style="padding: 8px 12px; font-size: 13px;">Manage Menu</a>
+                                <a href="{% url 'restaurant_menu' restaurant.id %}" class="btn btn-outline-primary" style="padding: 8px 12px; font-size: 13px;">View Public Menu</a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div>
+                <h2 style="font-size: 20px; font-weight: 700; color: var(--dark); margin-bottom: 16px;">Recent Orders</h2>
+                <div style="background: white; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                    {% if recent_orders %}
+                        <div style="display: grid; gap: 10px;">
+                            {% for order in recent_orders %}
+                                <div style="padding: 10px; background: var(--light); border-radius: 8px;">
+                                    <p style="margin: 0 0 4px 0; font-weight: 600; color: var(--dark);">Order #{{ order.id }}</p>
+                                    <p style="margin: 0 0 4px 0; color: var(--gray); font-size: 12px;">{{ order.restaurant.name }}</p>
+                                    <span style="font-size: 12px; color: var(--primary); font-weight: 600;">₹{{ order.total_amount }}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p style="margin: 0; color: var(--gray); font-size: 13px;">No recent orders.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div style="background: white; border-radius: 12px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+            <p style="margin: 0; color: var(--gray);">You have not registered a restaurant yet.</p>
+            <a href="{% url 'register_restaurant' %}" class="btn btn-primary" style="margin-top: 12px;">Register Restaurant</a>
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}

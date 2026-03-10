@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Payment Successful{% endblock %}
+
+{% block content %}
+<div class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-6">
+                <!-- Success Card -->
+                <div class="card shadow-lg rounded-3 border-0 mt-5 mb-5" style="background: linear-gradient(135deg, rgba(76, 175, 80, 0.05), rgba(76, 175, 80, 0.1));">
+                    <div class="card-body p-5 text-center">
+                        <!-- Success Icon -->
+                        <div style="margin-bottom: 24px; animation: slideInDown 0.6s ease;">
+                            <i class="fas fa-check-circle" style="font-size: 80px; color: var(--success);"></i>
+                        </div>
+
+                        <!-- Success Message -->
+                        <h2 style="color: var(--dark); margin-bottom: 12px; animation: slideInUp 0.6s ease 0.2s both;">
+                            Payment Successful!
+                        </h2>
+                        <p style="color: var(--gray); font-size: 16px; margin-bottom: 32px; animation: slideInUp 0.6s ease 0.4s both;">
+                            Your order has been confirmed. Your food will be prepared and delivered soon.
+                        </p>
+
+                        <!-- Order Details Card -->
+                        <div class="bg-white rounded-3 p-4 mb-4" style="animation: slideInUp 0.6s ease 0.6s both;">
+                            <div class="text-start">
+                                <div class="d-flex justify-content-between mb-3 pb-3 border-bottom">
+                                    <span style="color: var(--gray);">Order ID:</span>
+                                    <strong style="color: var(--dark);">#{{ order.id }}</strong>
+                                </div>
+                                <div class="d-flex justify-content-between mb-3 pb-3 border-bottom">
+                                    <span style="color: var(--gray);">Restaurant:</span>
+                                    <strong style="color: var(--dark);">{{ order.restaurant.name }}</strong>
+                                </div>
+                                <div class="d-flex justify-content-between mb-3 pb-3 border-bottom">
+                                    <span style="color: var(--gray);">Items:</span>
+                                    <strong style="color: var(--dark);">{{ order.items.count }}</strong>
+                                </div>
+                                <div class="d-flex justify-content-between mb-3 pb-3 border-bottom">
+                                    <span style="color: var(--gray);">Payment Status:</span>
+                                    <span class="badge" style="background: var(--success); color: white; padding: 6px 12px;">{{ payment.method|upper }}</span>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span style="color: var(--gray); font-size: 18px;">Total Amount:</span>
+                                    <strong style="font-size: 20px; background: linear-gradient(135deg, var(--primary), #ff9800); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                                        ₹{{ order.total_amount }}
+                                    </strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Address Card -->
+                        <div class="bg-light rounded-3 p-4 mb-4" style="animation: slideInUp 0.6s ease 0.8s both;">
+                            <h6 style="color: var(--dark); margin-bottom: 12px; font-weight: 600;">
+                                <i class="fas fa-map-marker-alt" style="color: var(--primary); margin-right: 8px;"></i>
+                                Delivery Address
+                            </h6>
+                            <p style="color: var(--gray); margin: 0; font-size: 14px;">
+                                {{ order.address.address_line }}<br>
+                                {{ order.address.city }}, {{ order.address.pincode }}
+                            </p>
+                        </div>
+
+                        <!-- CTA Buttons -->
+                        <div class="d-grid gap-3" style="animation: slideInUp 0.6s ease 1s both;">
+                            <a href="{% url 'order_detail' order.id %}" class="btn btn-lg rounded-3" style="background: linear-gradient(135deg, var(--primary), #ff9800); color: white; font-weight: 600; border: none;">
+                                <i class="fas fa-box me-2"></i> View Order Details
+                            </a>
+                            <a href="{% url 'order_history' %}" class="btn btn-outline-secondary btn-lg rounded-3" style="border-color: #e0e0e0; color: var(--gray);">
+                                <i class="fas fa-receipt me-2"></i> View All Orders
+                            </a>
+                            <a href="{% url 'home' %}" class="btn btn-light btn-lg rounded-3" style="border-color: #e0e0e0;">
+                                <i class="fas fa-home me-2"></i> Back to Home
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    @keyframes slideInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+{% endblock %}
