@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Invoice - Order #{{ order.id }}</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 2cm;
+        }
+        body {
+            font-family: 'Helvetica', 'Arial', sans-serif;
+            color: #333;
+            line-height: 1.6;
+        }
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #ff5722;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        .brand-name {
+            font-size: 32px;
+            font-weight: bold;
+            color: #ff5722;
+            margin: 0;
+        }
+        .invoice-title {
+            font-size: 24px;
+            color: #555;
+            margin-top: 10px;
+        }
+        .info-section {
+            display: table;
+            width: 100%;
+            margin-bottom: 30px;
+        }
+        .info-column {
+            display: table-cell;
+            width: 50%;
+            vertical-align: top;
+        }
+        .section-title {
+            font-weight: bold;
+            font-size: 14px;
+            text-transform: uppercase;
+            color: #888;
+            margin-bottom: 8px;
+        }
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+        .table th {
+            background-color: #f5f5f5;
+            text-align: left;
+            padding: 12px;
+            border-bottom: 2px solid #ddd;
+        }
+        .table td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+        .text-right {
+            text-align: right;
+        }
+        .total-section {
+            margin-top: 20px;
+            text-align: right;
+        }
+        .total-row {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .footer {
+            margin-top: 50px;
+            text-align: center;
+            font-size: 12px;
+            color: #aaa;
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1 class="brand-name">FOODY</h1>
+        <div class="invoice-title">OFFICIAL INVOICE</div>
+    </div>
+
+    <div class="info-section">
+        <div class="info-column">
+            <div class="section-title">Billed To:</div>
+            <div><strong>{{ order.user.username }}</strong></div>
+            <div>{{ order.address.address_line }}</div>
+            <div>{{ order.address.city }}, {{ order.address.pincode }}</div>
+            <div>Email: {{ order.user.email }}</div>
+        </div>
+        <div class="info-column text-right">
+            <div class="section-title">Order Details:</div>
+            <div><strong>Order ID: #{{ order.id }}</strong></div>
+            <div>Date: {{ order.created_at|date:"F d, Y" }}</div>
+            <div>Status: {{ order.get_status_display }}</div>
+            <div>Restaurant: {{ order.restaurant.name }}</div>
+        </div>
+    </div>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th>Category</th>
+                <th class="text-right">Price</th>
+                <th class="text-right">Qty</th>
+                <th class="text-right">Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in order.items.all %}
+            <tr>
+                <td>{{ item.menu_item.name }}</td>
+                <td>{{ item.menu_item.get_category_display }}</td>
+                <td class="text-right">₹{{ item.price }}</td>
+                <td class="text-right">{{ item.quantity }}</td>
+                <td class="text-right">₹{{ item.subtotal }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="total-section">
+        <div class="total-row">
+            Total Amount Paid: ₹{{ order.total_amount }}
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>Thank you for choosing FOODY!</p>
+        <p>For support, please contact us at support@foody.com</p>
+        <p>© 2026 FOODY Delivery Services | All items include applicable taxes.</p>
+    </div>
+</body>
+</html>

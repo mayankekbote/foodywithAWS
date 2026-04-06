@@ -29,6 +29,8 @@ db.sqlite3-journal
 
 .env
 .env.*
+*.pem
+invoices/
 
 # Migrations (optional – keep if you want migrations tracked)
 

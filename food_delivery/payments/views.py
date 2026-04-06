@@ -136,14 +136,27 @@ def card_payment(request, payment_id):
 
 @role_required(['customer'])
 def payment_success(request, payment_id):
-    """Payment success page"""
+    """Payment success page - Triggers Invoice Generation & SES Email"""
     payment = get_object_or_404(Payment, id=payment_id)
     
     if payment.order.user != request.user:
         messages.error(request, 'Unauthorized access.')
         return redirect('order_history')
     
-    return render(request, 'payments/payment_success.html', {'payment': payment, 'order': payment.order})
+    # --- AWS CLOUD INTEGRATION: Generate & Send Professional Invoice ---
+    from orders.utils import generate_order_invoice, send_invoice_email
+    
+    # 1. Generate Invoice (Auto-uploads to S3)
+    invoice_url = generate_order_invoice(payment.order)
+    
+    # 2. Send Professional Email (via AWS SES)
+    send_invoice_email(payment.order)
+    
+    return render(request, 'payments/payment_success.html', {
+        'payment': payment, 
+        'order': payment.order,
+        'invoice_url': invoice_url
+    })
 
 
 @role_required(['customer'])

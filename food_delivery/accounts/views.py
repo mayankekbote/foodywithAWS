@@ -1,5 +1,6 @@
 from django.shortcuts import render,redirect,get_object_or_404
 from django.contrib.auth import authenticate,login,get_user_model,logout
+from django.contrib import messages
 from django.http import HttpResponse
 from django.utils import timezone
 from .forms import SignUpForm,AddressForm
@@ -44,13 +45,11 @@ def signup_view(request):
         if form.is_valid():
             user = form.save(commit=False)
             user.set_password(form.cleaned_data['password1'])
-            user.is_active = False
+            user.is_active = True  # ✅ Auto-activate user (Removed OTP requirement)
             user.save()
 
-            send_otp_email(user)
-            request.session['verify_user_id'] = user.id
-
-            return redirect('verify_otp')
+            messages.success(request, "Registration successful! You can now log in.")
+            return redirect('login')
     else:
         form = SignUpForm()
 

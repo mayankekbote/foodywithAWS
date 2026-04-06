@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container text-center" style="padding: 100px 20px;">
+    <h1 style="font-size: 120px; font-weight: 700; color: var(--primary);">404</h1>
+    <h2 style="margin-bottom: 20px;">Page Not Found</h2>
+    <p style="color: var(--gray); margin-bottom: 30px;">Oops! The page you're looking for doesn't exist.</p>
+    <a href="{% url 'home' %}" class="btn btn-primary">Back to Home</a>
+</div>
+{% endblock %}

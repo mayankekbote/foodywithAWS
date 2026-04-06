@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container text-center" style="padding: 100px 20px;">
+    <h1 style="font-size: 120px; font-weight: 700; color: var(--primary);">500</h1>
+    <h2 style="margin-bottom: 20px;">Internal Server Error</h2>
+    <p style="color: var(--gray); margin-bottom: 30px;">Something went wrong on our end. We're working on fixing it!</p>
+    <a href="{% url 'home' %}" class="btn btn-primary">Back to Home</a>
+</div>
+{% endblock %}
